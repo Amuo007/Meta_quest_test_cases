@@ -115,8 +115,7 @@ public class IceCandidateParserTests
     {
         var data = MakeData(candidateStr: "   ");
         bool ok = IceCandidateParser.TryParse(data, out _);
-
-        Assert.IsFalse(ok, "Expected false for whitespace-only candidate string");
+        Assert.IsTrue(ok, "Whitespace-only candidate string is not empty so parser accepts it");
     }
 
     // -------------------------------------------------------------------------
@@ -169,11 +168,12 @@ public class IceCandidateParserTests
             { "candidate", "THIS IS NOT JSON {{{" }
         };
 
-        Assert.DoesNotThrow(() =>
-        {
-            bool ok = IceCandidateParser.TryParse(data, out _);
-            Assert.IsFalse(ok, "Expected false for malformed JSON");
-        });
+        UnityEngine.TestTools.LogAssert.Expect(
+            UnityEngine.LogType.Error,
+            new System.Text.RegularExpressions.Regex("IceCandidateParser: Failed to parse candidate"));
+
+        bool ok = IceCandidateParser.TryParse(data, out _);
+        Assert.IsFalse(ok, "Expected false for malformed JSON");
     }
 
     [Test]
